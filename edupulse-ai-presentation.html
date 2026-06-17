@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduPulse AI — The AI Operating System for Student Success</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+/* ─── RESET ─────────────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+button{cursor:pointer;border:none;background:none;font:inherit}
+
+/* ─── DESIGN TOKENS ─────────────────────────────────────── */
+:root{
+  --display:'Bricolage Grotesque',sans-serif;
+  --body:'Inter',sans-serif;
+  --mono:'Space Mono',monospace;
+
+  --bg:#F8FAFC;
+  --bg2:#FFFFFF;
+  --ink:#0F172A;
+  --ink-soft:#334155;
+  --ink-mute:#64748B;
+  --line:#E2E8F0;
+  --line2:#CBD5E1;
+
+  --teal:#0D9488;
+  --teal-soft:#CCFBF1;
+  --blue:#1E3A8A;
+  --blue-mid:#3B82F6;
+  --blue-soft:#EFF6FF;
+  --green:#059669;
+  --green-soft:#ECFDF5;
+  --amber:#D97706;
+  --amber-soft:#FEF3C7;
+  --rose:#E11D48;
+  --rose-soft:#FFF1F2;
+  --coral:#EA580C;
+  --coral-soft:#FFF7ED;
+  --purple:#7C3AED;
+  --purple-soft:#F5F3FF;
+
+  --shadow-sm:0 1px 3px rgba(15,23,42,0.06),0 1px 2px rgba(15,23,42,0.04);
+  --shadow-md:0 4px 16px rgba(15,23,42,0.08),0 2px 6px rgba(15,23,42,0.04);
+  --shadow-lg:0 20px 48px rgba(15,23,42,0.12),0 8px 16px rgba(15,23,42,0.06);
+
+  --r:14px;
+  --r-sm:8px;
+  --r-lg:20px;
+  --pad:clamp(28px,5vw,80px);
+}
+
+/* ─── BASE ───────────────────────────────────────────────── */
+html,body{height:100%;overflow:hidden;font-family:var(--body);background:var(--ink);color:var(--ink)}
+h1,h2,h3,h4{font-family:var(--display);font-weight:800;line-height:1.08;letter-spacing:-0.025em}
+p{line-height:1.65}
+
+/* ─── PROGRESS BAR ───────────────────────────────────────── */
+#progress{position:fixed;top:0;left:0;z-index:100;height:2.5px;background:linear-gradient(90deg,var(--blue),var(--blue-mid),var(--teal));width:0;transition:width .4s ease}
+
+/* ─── TOPBAR ─────────────────────────────────────────────── */
+#topbar{position:fixed;top:0;left:0;right:0;z-index:99;display:flex;align-items:center;justify-content:space-between;padding:14px 28px;pointer-events:none}
+.topbar-logo{display:flex;align-items:center;gap:10px;pointer-events:auto;opacity:.85}
+.topbar-logo svg{width:28px;height:28px}
+.topbar-brand{font-family:var(--display);font-size:15px;font-weight:700;color:white;letter-spacing:-.01em}
+.topbar-counter{font-family:var(--mono);font-size:11px;color:rgba(255,255,255,.45);letter-spacing:.12em;pointer-events:auto;background:rgba(0,0,0,.2);backdrop-filter:blur(12px);padding:5px 12px;border-radius:30px;border:1px solid rgba(255,255,255,.08)}
+
+/* ─── DECK ───────────────────────────────────────────────── */
+#deck{position:fixed;inset:0;overflow:hidden}
+
+/* ─── SLIDES ─────────────────────────────────────────────── */
+.slide{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:var(--pad);
+  opacity:0;visibility:hidden;
+  transition:opacity .55s cubic-bezier(.4,0,.2,1),transform .55s cubic-bezier(.4,0,.2,1);
+  transform:translateY(22px);
+  overflow:auto;
+}
+.slide.active{opacity:1;visibility:visible;transform:translateY(0)}
+.slide.out{opacity:0;visibility:hidden;transform:translateY(-22px)}
+
+/* ─── INNER CONTAINER ────────────────────────────────────── */
+.inner{width:100%;max-width:1100px;margin:auto}
+
+/* ─── EYEBROW ────────────────────────────────────────────── */
+.eyebrow{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;margin-bottom:1.1rem;display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:'';display:inline-block;width:18px;height:1.5px;background:currentColor;opacity:.5}
+
+/* ─── TYPOGRAPHY SCALE ───────────────────────────────────── */
+.t-hero{font-family:var(--display);font-size:clamp(52px,7.5vw,96px);font-weight:800;line-height:1.0;letter-spacing:-0.03em}
+.t-xl{font-family:var(--display);font-size:clamp(36px,5vw,64px);font-weight:800;line-height:1.05;letter-spacing:-0.025em}
+.t-lg{font-family:var(--display);font-size:clamp(26px,3.5vw,44px);font-weight:700;line-height:1.1;letter-spacing:-0.02em}
+.t-md{font-family:var(--display);font-size:clamp(20px,2.5vw,30px);font-weight:700;line-height:1.2}
+.t-body{font-size:16px;line-height:1.7;color:var(--ink-soft)}
+.t-sm{font-size:13px;line-height:1.6;color:var(--ink-mute)}
+.t-mono{font-family:var(--mono);font-size:11px;letter-spacing:.1em}
+
+/* ─── GRID SYSTEM ────────────────────────────────────────── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.two-wide{display:grid;grid-template-columns:1.5fr 1fr;gap:32px;align-items:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}
+
+/* ─── COMPONENT: CARD ────────────────────────────────────── */
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:26px;box-shadow:var(--shadow-sm);transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md)}
+.card-dark{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:var(--r);padding:26px;transition:background .25s,transform .25s}
+.card-dark:hover{background:rgba(255,255,255,.12);transform:translateY(-3px)}
+
+/* ─── COMPONENT: STAT ────────────────────────────────────── */
+.stat{display:flex;flex-direction:column;gap:6px}
+.stat .chip{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+.stat .num{font-family:var(--display);font-size:clamp(36px,4vw,52px);font-weight:800;line-height:1;letter-spacing:-.03em}
+.stat .lab{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;opacity:.65}
+.stat .sub{font-size:12px;line-height:1.5;opacity:.55;margin-top:2px}
+
+/* ─── COMPONENT: BADGE ───────────────────────────────────── */
+.badge{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:30px;font-size:11.5px;font-weight:700;letter-spacing:.04em}
+.badge-blue{background:var(--blue-soft);color:var(--blue)}
+.badge-green{background:var(--green-soft);color:var(--green)}
+.badge-teal{background:var(--teal-soft);color:var(--teal)}
+.badge-amber{background:var(--amber-soft);color:var(--amber)}
+.badge-rose{background:var(--rose-soft);color:var(--rose)}
+.badge-outline{background:transparent;border:1px solid currentColor;color:rgba(255,255,255,.6)}
+
+/* ─── COMPONENT: FEATURE ROW ─────────────────────────────── */
+.feature{display:flex;align-items:flex-start;gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}
+.feature:last-child{border-bottom:none}
+.feature-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.feature h4{font-family:var(--display);font-size:15px;font-weight:700;margin-bottom:3px}
+
+/* ─── COMPONENT: FLOW ────────────────────────────────────── */
+.flow-row{display:flex;align-items:center;gap:16px;padding:14px 20px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.06);margin-bottom:6px;transition:background .2s}
+.flow-row:hover{background:rgba(255,255,255,.11)}
+.flow-dot{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.flow-line{height:18px;width:1.5px;margin-left:17px;opacity:.3}
+
+/* ─── COMPONENT: PANEL ───────────────────────────────────── */
+.panel{border-radius:var(--r);overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow-sm)}
+.panel-header{padding:14px 20px;font-family:var(--display);font-size:14px;font-weight:700;border-bottom:1px solid var(--line)}
+
+/* ─── COMPONENT: RING / PILL ─────────────────────────────── */
+.ring{width:10px;height:10px;border-radius:50%;display:inline-block;flex-shrink:0}
+.pill{padding:4px 11px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.05em}
+
+/* ─── COMPONENT: CUE BOX ─────────────────────────────────── */
+.cue{position:fixed;bottom:80px;right:24px;width:240px;background:rgba(15,23,42,.92);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:14px 16px;z-index:90;display:none}
+.cue.visible{display:block}
+.cue-label{font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--teal);margin-bottom:8px}
+.cue p{font-size:12px;color:rgba(255,255,255,.65);line-height:1.6}
+
+/* ─── SLIDE THEMES ───────────────────────────────────────── */
+.slide-dark{background:var(--ink)}
+.slide-dark .eyebrow{color:rgba(147,197,253,.9)}
+.slide-dark .t-body{color:rgba(255,255,255,.5)}
+.slide-dark .t-sm{color:rgba(255,255,255,.4)}
+
+.slide-cover{background:linear-gradient(140deg,#0C1A3A 0%,#1E3A8A 55%,#1A50C8 100%)}
+.slide-section{background:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.slide-light{background:var(--bg)}
+.slide-white{background:var(--bg2)}
+.slide-teal{background:linear-gradient(140deg,#0C1A3A 0%,#0F3A38 100%)}
+
+/* ─── CONTROLS ───────────────────────────────────────────── */
+#controls{position:fixed;bottom:0;left:0;right:0;z-index:99;display:flex;align-items:center;justify-content:space-between;padding:16px 28px;pointer-events:none}
+#nav-prev,#nav-next{pointer-events:auto;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.1);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.7);font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+#nav-prev:hover,#nav-next:hover{background:rgba(255,255,255,.2);color:white}
+#dots{display:flex;gap:5px;pointer-events:auto;align-items:center}
+.dot{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.25);border:none;padding:0;transition:all .3s}
+.dot.active{width:22px;background:white}
+.dot:hover{background:rgba(255,255,255,.5)}
+#cue-toggle{pointer-events:auto;font-family:var(--mono);font-size:10px;color:rgba(255,255,255,.3);letter-spacing:.12em;padding:5px 10px;border-radius:6px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);transition:all .2s}
+#cue-toggle:hover{color:rgba(255,255,255,.7);background:rgba(255,255,255,.1)}
+
+/* ─── SVG ICON HELPER ────────────────────────────────────── */
+.icon svg{display:block}
+
+/* ─── DARK CARD GRID ITEMS ───────────────────────────────── */
+.intel-h{font-family:var(--display);font-size:15px;font-weight:700;color:white;margin-bottom:6px}
+.intel-p{font-size:12.5px;color:rgba(255,255,255,.45);line-height:1.65}
+
+/* ─── PROGRESS BAR MINI ──────────────────────────────────── */
+.bar-track{height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--blue),var(--blue-mid))}
+
+/* ─── TIMELINE ───────────────────────────────────────────── */
+.tl{display:flex;gap:0;position:relative;margin-top:2.5rem}
+.tl::before{content:'';position:absolute;top:14px;left:14px;right:14px;height:1.5px;background:linear-gradient(90deg,var(--blue),var(--teal))}
+.tl-item{flex:1;display:flex;flex-direction:column;align-items:center;position:relative;z-index:1}
+.tl-dot{width:28px;height:28px;border-radius:50%;background:var(--bg2);border:2.5px solid var(--blue);margin-bottom:18px;transition:all .3s;display:flex;align-items:center;justify-content:center}
+.tl-item:hover .tl-dot{background:var(--blue);transform:scale(1.2)}
+.tl-card{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center;width:100%;max-width:150px;box-shadow:var(--shadow-sm)}
+.tl-week{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin-bottom:6px}
+.tl-title{font-family:var(--display);font-size:14px;font-weight:700;margin-bottom:4px}
+.tl-desc{font-size:11px;color:var(--ink-mute);line-height:1.5}
+
+/* ─── COMPARISON TABLE ───────────────────────────────────── */
+.cmp-row{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:0;border-bottom:1px solid var(--line)}
+.cmp-row:last-child{border-bottom:none}
+.cmp-cell{padding:13px 18px;font-size:13px;display:flex;align-items:center;gap:8px}
+.cmp-cell.head{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-mute);padding:10px 18px}
+.cmp-cell.feature-name{font-weight:600;color:var(--ink-soft)}
+.cmp-yes{color:var(--green)}
+.cmp-no{color:var(--line2)}
+.cmp-col-winner{background:var(--blue-soft)}
+
+/* ─── PHONE MOCKUP ───────────────────────────────────────── */
+.phone{width:220px;background:#0F172A;border-radius:36px;padding:10px;border:6px solid #1E293B;box-shadow:var(--shadow-lg);flex-shrink:0}
+.phone-screen{background:#F8FAFC;border-radius:28px;overflow:hidden;min-height:440px}
+.phone-top{background:#0F172A;padding:8px 20px 5px;text-align:center}
+.phone-notch{width:72px;height:18px;background:#1E293B;border-radius:0 0 12px 12px;margin:0 auto 5px}
+
+/* ─── DESKTOP FRAME ──────────────────────────────────────── */
+.desktop{background:#1E293B;border-radius:10px;overflow:hidden;box-shadow:var(--shadow-lg);border:1px solid #334155}
+.desktop-bar{display:flex;align-items:center;gap:6px;padding:10px 16px;background:#0F172A}
+.win-dot{width:10px;height:10px;border-radius:50%}
+.desktop-url{flex:1;height:22px;background:#1E293B;border-radius:5px;margin-left:12px;display:flex;align-items:center;padding:0 10px}
+
+/* ─── SECTION SLIDE ACCENT ───────────────────────────────── */
+.section-num{font-family:var(--mono);font-size:72px;font-weight:700;opacity:.06;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);letter-spacing:-.04em;pointer-events:none;color:white}
+.section-title-block{position:relative;z-index:1}
+
+/* ─── COVER DECORATIVE ───────────────────────────────────── */
+.cover-ring{position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.06)}
+.cover-ring-1{width:700px;height:700px;top:-260px;right:-180px}
+.cover-ring-2{width:450px;height:450px;top:-100px;right:-80px;border-color:rgba(59,130,246,.12)}
+
+/* ─── MISC ───────────────────────────────────────────────── */
+.divider{height:1.5px;background:var(--line);margin:1.5rem 0}
+.divider-dark{height:1px;background:rgba(255,255,255,.08);margin:1rem 0}
+.spacer{height:1rem}
+.mt-1{margin-top:1rem}.mt-2{margin-top:1.5rem}.mt-3{margin-top:2.5rem}
+.mb-1{margin-bottom:.75rem}.mb-2{margin-bottom:1.5rem}
+.text-white{color:white}
+.text-mute-white{color:rgba(255,255,255,.5)}
+.text-blue{color:var(--blue-mid)}
+.text-green{color:var(--green)}
+.text-teal{color:var(--teal)}
+.text-center{text-align:center}
+.grad{background:linear-gradient(135deg,var(--blue-mid),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.grad-warm{background:linear-gradient(135deg,#3B82F6,#10B981);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.w100{width:100%}
+
+/* check + cross icons inline */
+.ic-yes{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--green-soft);flex-shrink:0}
+.ic-no{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--line);flex-shrink:0}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════ CHROME ══════════════════ -->
+<div id="progress"></div>
+
+<div id="topbar">
+  <div class="topbar-logo">
+    <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="14" cy="14" r="12" stroke="white" stroke-width="1.5" stroke-dasharray="3.5 2.5" opacity=".6"/>
+      <circle cx="14" cy="14" r="5" fill="white"/>
+      <line x1="14" y1="2" x2="14" y2="6.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="14" y1="21.5" x2="14" y2="26" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="2" y1="14" x2="6.5" y2="14" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="21.5" y1="14" x2="26" y2="14" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    <span class="topbar-brand">EduPulse AI</span>
+  </div>
+  <div class="topbar-counter" id="topbar-counter">01 / 24</div>
+</div>
+
+<div id="deck">
+
+<!-- ════════════════════════════════════════════════════════
+  SLIDE 01 — COVER
+════════════════════════════════════════════════════════ -->
+<section class="slide slide-cover active" data-cue="Open with: 'We built EduPulse to answer one question — why do students who try hard still fall behind?' Let the silence land before the next slide.">
+  <div class="cover-ring cover-ring-1"></div>
+  <div class="cover-ring cover-ring-2"></div>
+  <div class="inner text-center" style="max-width:780px">
+    <div style="display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;background:linear-gradient(135deg,#3B82F6,#10B981);border-radius:16px;margin-bottom:2rem;box-shadow:0 0 0 8px rgba(59,130,246,.12)">
+      <svg width="30" height="30" viewBox="0 0 30 30" fill="none"><circle cx="15" cy="15" r="12" stroke="white" stroke-width="1.5" stroke-dasharray="3 2" opacity=".6"/><circle cx="15" cy="15" r="5" fill="white"/><line x1="15" y1="3" x2="15" y2="7" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="15" y1="23" x2="15" y2="27" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="3" y1="15" x2="7" y2="15" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="23" y1="15" x2="27" y2="15" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </div>
+    <div class="eyebrow text-white" style="justify-content:center;opacity:.5">Introducing</div>
+    <h1 class="t-hero text-white" style="margin-bottom:1rem">EduPulse AI</h1>
+    <p style="font-size:clamp(16px,2vw,22px);color:rgba(255,255,255,.5);font-weight:400;margin-bottom:3rem;line-height:1.5;max-width:560px;margin-left:auto;margin-right:auto">The AI Operating System for Student Success.</p>
+    <div class="g3" style="max-width:560px;margin:0 auto">
+      <div style="padding:20px 16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:12px">
+        <div style="font-family:var(--display);font-size:30px;font-weight:800;color:white;line-height:1">500M+</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.4);margin-top:5px;font-weight:500;letter-spacing:.04em">Students worldwide</div>
+      </div>
+      <div style="padding:20px 16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:12px">
+        <div style="font-family:var(--display);font-size:30px;font-weight:800;color:white;line-height:1">87%</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.4);margin-top:5px;font-weight:500;letter-spacing:.04em">Lack holistic support</div>
+      </div>
+      <div style="padding:20px 16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:12px">
+        <div style="font-family:var(--display);font-size:30px;font-weight:800;color:white;line-height:1">3×</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.4);margin-top:5px;font-weight:500;letter-spacing:.04em">Better AI outcomes</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ SECTION DIVIDER 01 — PROBLEM ════ -->
+<section class="slide slide-section slide-dark" data-cue="Pause. Say: 'Before we show the solution, let's be honest about what schools are missing today.'">
+  <div class="section-num">01</div>
+  <div class="section-title-block text-center">
+    <div class="eyebrow" style="color:rgba(147,197,253,.7);justify-content:center;margin-bottom:1.2rem">Section 01</div>
+    <h2 class="t-xl text-white">The Problem</h2>
+    <p class="t-sm mt-2" style="color:rgba(255,255,255,.35);max-width:400px;margin-left:auto;margin-right:auto">Why student potential goes unrecognised in every school today.</p>
+  </div>
+</section>
+
+<!-- ════ SLIDE 02 — HIDDEN PROBLEM ════ -->
+<section class="slide slide-light" data-cue="Point to each column: 'Schools know this. Parents know this. Wearables know this.' Then pause: 'But nobody connects all three.'">
+  <div class="inner">
+    <div class="eyebrow" style="color:var(--blue)">The Hidden Problem</div>
+    <h2 class="t-xl" style="max-width:680px;margin-bottom:.5rem">We measure performance.<br><span class="grad">We rarely understand <em>why.</em></span></h2>
+    <p class="t-body mb-2" style="max-width:560px">Student data exists in three separate worlds — and nobody is connecting them.</p>
+    <div class="g3">
+      <div class="card" style="border-top:2.5px solid var(--blue)">
+        <div class="eyebrow" style="color:var(--blue);margin-bottom:1rem">Schools know</div>
+        <div class="feature" style="padding:12px 0">
+          <div class="feature-icon" style="background:var(--blue-soft)"><svg width="18" height="18" fill="none" stroke="#1E3A8A" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+          <div><h4 style="font-size:13px">Attendance records</h4></div>
+        </div>
+        <div class="feature" style="padding:12px 0">
+          <div class="feature-icon" style="background:var(--blue-soft)"><svg width="18" height="18" fill="none" stroke="#1E3A8A" stroke-width="1.8" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+          <div><h4 style="font-size:13px">Exam marks &amp; grades</h4></div>
+        </div>
+        <div class="feature" style="padding:12px 0;border-bottom:none">
+          <div class="feature-icon" style="background:var(--blue-soft)"><svg width="18" height="18" fill="none" stroke="#1E3A8A" stroke-width="1.8" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+          <div><h4 style="font-size:13px">Homework completion</h4></div>
+        </div>
+      </div>
+      <div class="card" style="border-top:2.5px solid var(--green)">
+        <div class="eyebrow" style="color:var(--green);margin-bottom:1rem">Parents know</div>
+        <div class="feature" style="padding:12px 0">
+          <div class="feature-icon" style="background:var(--green-soft)"><svg width="18" height="18" fill="none" stroke="#059669" stroke-width="1.8" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12.7 19.79 19.79 0 0 1 1.61 4.13 2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.07 6.07l1.97-1.97a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
+          <div><h4 style="font-size:13px">Exam results (sometimes)</h4></div>
+        </div>
+        <div class="feature" style="padding:12px 0">
+          <div class="feature-icon" style="background:var(--green-soft)"><svg width="18" height="18" fill="none" stroke="#059669" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg></div>
+          <div><h4 style="font-size:13px">Stress at home</h4></div>
+        </div>
+        <div class="feature" style="padding:12px 0;border-bottom:none">
+          <div class="feature-icon" style="background:var(--green-soft)"><svg width="18" height="18" fill="none" stroke="#059669" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div>
+          <div><h4 style="font-size:13px">Bedtime habits</h4></div>
+        </div>
+      </div>
+      <div class="card" style="border-top:2.5px solid var(--teal)">
+        <div class="eyebrow" style="color:var(--teal);margin-bottom:1rem">Wearables know</div>
+        <div class="feature" style="padding:12px 0">
+          <div class="feature-icon" style="background:var(--teal-soft)"><svg width="18" height="18" fill="none" stroke="#0D9488" stroke-width="1.8" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+          <div><h4 style="font-size:13px">Sleep quality &amp; duration</h4></div>
+        </div>
+        <div class="feature" style="padding:12px 0">
+          <div class="feature-icon" style="background:var(--teal-soft)"><svg width="18" height="18" fill="none" stroke="#0D9488" stroke-width="1.8" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+          <div><h4 style="font-size:13px">Activity &amp; fitness data</h4></div>
+        </div>
+        <div class="feature" style="padding:12px 0;border-bottom:none">
+          <div class="feature-icon" style="background:var(--teal-soft)"><svg width="18" height="18" fill="none" stroke="#0D9488" stroke-width="1.8" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+          <div><h4 style="font-size:13px">Heart rate &amp; stress signals</h4></div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:1.5rem;background:var(--amber-soft);border:1px solid #F59E0B;border-radius:12px;padding:16px 22px;display:flex;align-items:center;gap:14px">
+      <svg width="20" height="20" fill="none" stroke="#D97706" stroke-width="2" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <p style="font-family:var(--display);font-size:15px;font-weight:700;color:#92400E">Nobody connects everything together. Students fall through the gaps every single day.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ════ SLIDE 03 — STUDENT REALITY (STATS) ════ -->
+<section class="slide slide-white" data-cue="Read one or two statistics aloud. Let them sink in. Say: 'These aren't exceptional cases. This is the average student in your school today.'">
+  <div class="inner">
+    <div class="eyebrow" style="color:var(--rose)">The Reality</div>
+    <h2 class="t-xl" style="margin-bottom:.4rem">Challenges schools <span class="grad">can't see.</span></h2>
+    <p class="t-body mb-2" style="max-width:520px">The data is invisible — not because it doesn't exist, but because nobody is looking at it together.</p>
+    <div class="g3">
+      <div class="card">
+        <div class="stat">
+          <div class="chip" style="background:var(--blue-soft)"><svg width="18" height="18" fill="none" stroke="#1E3A8A" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div>
+          <div class="num" style="color:var(--blue)">74%</div>
+          <div class="lab" style="color:var(--blue)">Academic stress</div>
+          <div class="sub">Students report excessive academic pressure affecting daily life</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="stat">
+          <div class="chip" style="background:var(--amber-soft)"><svg width="18" height="18" fill="none" stroke="#D97706" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></div>
+          <div class="num" style="color:var(--amber)">6.5h</div>
+          <div class="lab" style="color:var(--amber)">Avg sleep (need 9h)</div>
+          <div class="sub">Chronic sleep deprivation directly impacts memory &amp; cognition</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="stat">
+          <div class="chip" style="background:var(--rose-soft)"><svg width="18" height="18" fill="none" stroke="#E11D48" stroke-width="1.8" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
+          <div class="num" style="color:var(--rose)">5.4h</div>
+          <div class="lab" style="color:var(--rose)">Daily screen time</div>
+          <div class="sub">Unmonitored screen use displacing study, exercise, and sleep</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="stat">
+          <div class="chip" style="background:var(--green-soft)"><svg width="18" height="18" fill="none" stroke="#059669" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+          <div class="num" style="color:var(--green)">30%</div>
+          <div class="lab" style="color:var(--green)">Physical inactivity</div>
+          <div class="sub">Not meeting minimum daily physical activity guidelines</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="stat">
+          <div class="chip" style="background:var(--purple-soft)"><svg width="18" height="18" fill="none" stroke="#7C3AED" stroke-width="1.8" viewBox="0 0 24 24"><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/><circle cx="12" cy="12" r="10"/></svg></div>
+          <div class="num" style="color:var(--purple)">1 in 4</div>
+          <div class="lab" style="color:var(--purple)">Mental fatigue</div>
+          <div class="sub">Students showing signs of burnout by age 16</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="stat">
+          <div class="chip" style="background:var(--coral-soft)"><svg width="18" height="18" fill="none" stroke="#EA580C" stroke-width="1.8" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/></svg></div>
+          <div class="num" style="color:var(--coral)">61%</div>
+          <div class="lab" style="color:var(--coral)">Exam anxiety</div>
+          <div class="sub">Students experience severe anxiety before examinations</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+  SECTION DIVIDER 02 — SOLUTION
+════════════════════════════════════════════════════════ -->
+<section class="slide slide-section slide-dark" data-cue="Pause. Take a breath. Say: 'This is where EduPulse AI comes in — not as another product, but as the intelligence layer your school already needs.'">
+  <div class="section-num">02</div>
+  <div class="section-title-block text-center">
+    <div class="eyebrow" style="color:rgba(147,197,253,.7);justify-content:center;margin-bottom:1.2rem">Section 02</div>
+    <h2 class="t-xl text-white">The Solution</h2>
+    <p class="t-sm mt-2" style="color:rgba(255,255,255,.35);max-width:400px;margin-left:auto;margin-right:auto">One intelligence layer that connects every signal, for every student.</p>
+  </div>
+</section>
+
+<!-- ════ SLIDE 04 — INTRODUCING EDUPULSE ════ -->
+<section class="slide slide-dark" data-cue="Emphasise: 'We do NOT replace your ERP. We make it intelligent.' Pause on the AI Engine row before continuing.">
+  <div class="inner">
+    <div class="eyebrow" style="color:rgba(147,197,253,.8)">Introducing EduPulse AI</div>
+    <div class="two-wide" style="gap:48px">
+      <div>
+        <h2 class="t-xl text-white" style="margin-bottom:.75rem">One layer.<br><span class="grad-warm">Infinite insight.</span></h2>
+        <p style="color:rgba(255,255,255,.45);font-size:16px;line-height:1.7;margin-bottom:2rem">EduPulse AI sits between your existing ERP and your stakeholders — enriching every data point with AI intelligence without disrupting what you already use.</p>
+        <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.3);border-radius:30px;padding:8px 18px">
+          <div style="width:8px;height:8px;border-radius:50%;background:#10B981;animation:pulse-dot 1.5s infinite"></div>
+          <span style="font-family:var(--mono);font-size:11px;color:#6EE7B7;letter-spacing:.1em">We don't replace your ERP — we make it intelligent.</span>
+        </div>
+      </div>
+      <div>
+        <div class="flow-row"><div class="flow-dot" style="background:rgba(251,191,36,.2)"><svg width="16" height="16" fill="none" stroke="#FCD34D" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="7" stroke-dasharray="3 2"/></svg></div><div><div style="font-size:13px;font-weight:600;color:rgba(255,255,255,.9)">Wearable Devices</div><div style="font-size:11px;color:rgba(255,255,255,.4);margin-top:1px">Google Fit · Fitbit · Apple Health</div></div></div>
+        <div class="flow-line" style="background:rgba(99,102,241,.5)"></div>
+        <div class="flow-row"><div class="flow-dot" style="background:rgba(59,130,246,.2)"><svg width="16" height="16" fill="none" stroke="#60A5FA" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div><div><div style="font-size:13px;font-weight:600;color:rgba(255,255,255,.9)">School ERP</div><div style="font-size:11px;color:rgba(255,255,255,.4);margin-top:1px">Attendance · Marks · Homework · Remarks</div></div></div>
+        <div class="flow-line" style="background:rgba(99,102,241,.7)"></div>
+        <div class="flow-row" style="background:rgba(99,102,241,.2);border-color:rgba(99,102,241,.4)"><div class="flow-dot" style="background:rgba(99,102,241,.4)"><svg width="16" height="16" fill="none" stroke="#A5B4FC" stroke-width="1.8" viewBox="0 0 24 24"><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/><circle cx="12" cy="12" r="10"/></svg></div><div><div style="font-size:13px;font-weight:700;color:#C7D2FE">EduPulse AI Engine</div><div style="font-size:11px;color:rgba(165,180,252,.5);margin-top:1px">Pattern recognition · Prediction · Personalisation</div></div></div>
+        <div class="flow-line" style="background:rgba(16,185,129,.5)"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div style="background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.25);border-radius:10px;padding:10px 12px;text-align:center;font-size:12px;font-weight:600;color:rgba(255,255,255,.8)">Student</div>
+          <div style="background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.25);border-radius:10px;padding:10px 12px;text-align:center;font-size:12px;font-weight:600;color:rgba(255,255,255,.8)">Parent</div>
+          <div style="background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.25);border-radius:10px;padding:10px 12px;text-align:center;font-size:12px;font-weight:600;color:rgba(255,255,255,.8)">Teacher</div>
+          <div style="background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.25);border-radius:10px;padding:10px 12px;text-align:center;font-size:12px;font-weight:600;color:rgba(255,255,255,.8)">Principal</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ SLIDE 05 — HOW AI WORKS ════ -->
+<section class="slide slide-light" data-cue="Walk through left to right: 'Raw signals go in. The engine correlates 50+ data points. Actionable recommendations come out.' Keep it simple.">
+  <div class="inner">
+    <div class="eyebrow" style="color:var(--blue)">Intelligence Engine</div>
+    <h2 class="t-xl" style="margin-bottom:.4rem">From raw data to <span class="grad">meaningful action.</span></h2>
+    <p class="t-body mb-3" style="max-width:520px">EduPulse correlates 50+ signals in real time to generate personalised guidance for every stakeholder.</p>
+    <div style="display:grid;grid-template-columns:1fr 48px 1.1fr 48px 1fr;gap:0;align-items:center">
+      <div class="card" style="padding:22px">
+        <div style="font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);margin-bottom:14px">Inputs</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--blue-soft);border-radius:8px;font-size:12px;font-weight:600;color:var(--blue)"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Attendance patterns</div>
+          <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--blue-soft);border-radius:8px;font-size:12px;font-weight:600;color:var(--blue)"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Academic scores</div>
+          <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--blue-soft);border-radius:8px;font-size:12px;font-weight:600;color:var(--blue)"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Homework rate</div>
+          <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--blue-soft);border-radius:8px;font-size:12px;font-weight:600;color:var(--blue)"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>Sleep data</div>
+          <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--blue-soft);border-radius:8px;font-size:12px;font-weight:600;color:var(--blue)"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>Stress indicators</div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:center;align-items:center"><svg width="20" height="20" fill="none" stroke="var(--line2)" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
+      <div style="background:linear-gradient(160deg,var(--blue),var(--blue-mid));border-radius:var(--r);padding:28px;text-align:center;color:white">
+        <div style="width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;margin:0 auto 14px">
+          <svg width="26" height="26" fill="none" stroke="white" stroke-width="1.6" viewBox="0 0 24 24"><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><circle cx="12" cy="12" r="10"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <div style="font-family:var(--display);font-size:18px;font-weight:800;margin-bottom:6px">EduPulse AI</div>
+        <div style="font-size:11px;opacity:.65;line-height:1.6">50+ correlated signals<br>Real-time processing<br>Personalised per student</div>
+        <div style="margin-top:16px;padding:10px;background:rgba(255,255,255,.12);border-radius:10px;font-size:10.5px;line-height:1.7;text-align:left;opacity:.85">Pattern Recognition<br>Predictive Modelling<br>Early Warning System<br>AI Coaching Engine</div>
+      </div>
+      <div style="display:flex;justify-content:center;align-items:center"><svg width="20" height="20" fill="none" stroke="var(--line2)" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
+      <div class="card" style="padding:22px">
+        <div style="font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--green);margin-bottom:14px">Outcomes</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--green-soft);border-radius:8px;font-size:12px;font-weight:600;color:var(--green)"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>Better grades</div>
+          <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--green-soft);border-radius:8px;font-size:12px;font-weight:600;color:var(--green)"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>Better sleep</div>
+          <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--green-soft);border-radius:8px;font-size:12px;font-weight:600;color:var(--green)"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>Lower stress</div>
+          <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--green-soft);border-radius:8px;font-size:12px;font-weight:600;color:var(--green)"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>Early intervention</div>
+          <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--green-soft);border-radius:8px;font-size:12px;font-weight:600;color:var(--green)"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>Higher focus</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+  SECTION DIVIDER 03 — PLATFORM
+════════════════════════════════════════════════════════ -->
+<section class="slide slide-section slide-dark" data-cue="Say: 'Let me show you exactly what each person in the school ecosystem experiences inside EduPulse.'">
+  <div class="section-num">03</div>
+  <div class="section-title-block text-center">
+    <div class="eyebrow" style="color:rgba(147,197,253,.7);justify-content:center;margin-bottom:1.2rem">Section 03</div>
+    <h2 class="t-xl text-white">The Platform</h2>
+    <p class="t-sm mt-2" style="color:rgba(255,255,255,.35);max-width:400px;margin-left:auto;margin-right:auto">Four tailored experiences. One unified intelligence.</p>
+  </div>
+</section>
+
+<!-- ════ SLIDE 06 — STUDENT APP ════ -->
+<section class="slide slide-light" data-cue="Point at the phone: 'This is what Aryan sees every morning — not a gradebook, but a full picture of his day.' Highlight the AI Coach section.">
+  <div class="inner">
+    <div class="two-wide" style="gap:40px">
+      <div>
+        <div class="eyebrow" style="color:var(--blue)">Student App</div>
+        <h2 class="t-lg" style="margin-bottom:.75rem">Your personal AI coach, <span class="grad">in your pocket.</span></h2>
+        <p class="t-body mb-2" style="max-width:400px">Students get a unified dashboard combining academics, wellness, and AI-powered coaching — updated throughout the day.</p>
+        <div>
+          <div class="feature">
+            <div class="feature-icon" style="background:var(--blue-soft)"><svg width="18" height="18" fill="none" stroke="#1E3A8A" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></div>
+            <div><h4>Real-time Dashboard</h4><p class="t-sm">Attendance, grades, assignments — all in one view.</p></div>
+          </div>
+          <div class="feature">
+            <div class="feature-icon" style="background:var(--purple-soft)"><svg width="18" height="18" fill="none" stroke="#7C3AED" stroke-width="1.8" viewBox="0 0 24 24"><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><circle cx="12" cy="12" r="10"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+            <div><h4>Personal AI Coach</h4><p class="t-sm">Contextual study tips, reminders, and motivation.</p></div>
+          </div>
+          <div class="feature">
+            <div class="feature-icon" style="background:var(--teal-soft)"><svg width="18" height="18" fill="none" stroke="#0D9488" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></div>
+            <div><h4>Wellness Tracking</h4><p class="t-sm">Sleep, activity, and stress tracked passively via wearables.</p></div>
+          </div>
+          <div class="feature" style="border-bottom:none">
+            <div class="feature-icon" style="background:var(--amber-soft)"><svg width="18" height="18" fill="none" stroke="#D97706" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+            <div><h4>AI Study Planner</h4><p class="t-sm">Smart schedules built around exams, energy, and habits.</p></div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:center">
+        <div class="phone">
+          <div class="phone-screen">
+            <div class="phone-top"><div class="phone-notch"></div><div style="display:flex;justify-content:space-between;font-size:9px;color:rgba(255,255,255,.5)"><span>9:41</span><span style="letter-spacing:.04em">●●●</span></div></div>
+            <div style="background:linear-gradient(135deg,#1E3A8A,#3B82F6);padding:18px 16px 16px;color:white">
+              <div style="font-size:11px;opacity:.7;margin-bottom:3px">Good morning, Aryan</div>
+              <div style="font-family:var(--display);font-size:14px;font-weight:700">Wednesday · Dec 11</div>
+              <div style="font-family:var(--display);font-size:38px;font-weight:800;margin-top:8px;line-height:1">84</div>
+              <div style="font-size:10px;opacity:.6;margin-bottom:8px">Wellness Score</div>
+              <div style="height:3px;background:rgba(255,255,255,.2);border-radius:2px;overflow:hidden"><div style="width:84%;height:100%;background:white;border-radius:2px"></div></div>
+            </div>
+            <div style="padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:6px">
+              <div style="background:var(--bg);border-radius:10px;padding:10px;border:1px solid var(--line)">
+                <div style="font-family:var(--display);font-size:18px;font-weight:800;color:var(--green)">91%</div>
+                <div style="font-size:9px;color:var(--ink-mute);font-weight:600;text-transform:uppercase;letter-spacing:.06em">Attendance</div>
+              </div>
+              <div style="background:var(--bg);border-radius:10px;padding:10px;border:1px solid var(--line)">
+                <div style="font-family:var(--display);font-size:18px;font-weight:800;color:var(--amber)">3 Due</div>
+                <div style="font-size:9px;color:var(--ink-mute);font-weight:600;text-transform:uppercase;letter-spacing:.06em">Tasks Today</div>
+              </div>
+              <div style="background:var(--bg);border-radius:10px;padding:10px;border:1px solid var(--line)">
+                <div style="font-family:var(--display);font-size:18px;font-weight:800;color:var(--blue-mid)">7.2h</div>
+                <div style="font-size:9px;color:var(--ink-mute);font-weight:600;text-transform:uppercase;letter-spacing:.06em">Sleep</div>
+              </div>
+              <div style="background:var(--bg);border-radius:10px;padding:10px;border:1px solid var(--line)">
+                <div style="font-family:var(--display);font-size:18px;font-weight:800;color:var(--teal)">4.2k</div>
+                <div style="font-size:9px;color:var(--ink-mute);font-weight:600;text-transform:uppercase;letter-spacing:.06em">Steps</div>
+              </div>
+            </div>
+            <div style="margin:0 10px 10px;background:var(--green-soft);border:1px solid rgba(5,150,105,.2);border-radius:10px;padding:12px">
+              <div style="font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--green);margin-bottom:6px">AI COACH</div>
+              <p style="font-size:10.5px;color:#065F46;font-weight:500;line-height:1.5">Maths exam in 3 days. Start with Algebra — your weakest unit.</p>
+              <div style="margin-top:8px;display:flex;gap:6px"><div style="background:var(--green);color:white;font-size:9px;font-weight:700;padding:4px 10px;border-radius:6px">Start revision</div><div style="background:white;border:1px solid rgba(5,150,105,.3);color:var(--green);font-size:9px;font-weight:700;padding:4px 10px;border-radius:6px">Later</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ SLIDE 07 — PARENT APP ════ -->
+<section class="slide slide-white" data-cue="Say: 'Parents no longer get a call when something goes wrong. They get a weekly AI report before it does.'">
+  <div class="inner">
+    <div class="two-wide" style="gap:40px">
+      <div>
+        <div class="eyebrow" style="color:var(--green)">Parent App</div>
+        <h2 class="t-lg" style="margin-bottom:.75rem">From worry <span class="grad">to clarity.</span></h2>
+        <p class="t-body mb-2" style="max-width:400px">Parents get AI-written weekly reports, real-time wellness alerts, and concrete suggestions for how to support their child at home.</p>
+        <div class="g2" style="gap:14px">
+          <div class="card" style="padding:18px">
+            <div style="width:32px;height:32px;border-radius:8px;background:var(--green-soft);display:flex;align-items:center;justify-content:center;margin-bottom:10px"><svg width="16" height="16" fill="none" stroke="#059669" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+            <h4 style="font-size:13px;margin-bottom:3px">Weekly AI Reports</h4>
+            <p class="t-sm">Plain-language summaries every Sunday</p>
+          </div>
+          <div class="card" style="padding:18px">
+            <div style="width:32px;height:32px;border-radius:8px;background:var(--blue-soft);display:flex;align-items:center;justify-content:center;margin-bottom:10px"><svg width="16" height="16" fill="none" stroke="#1E3A8A" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+            <h4 style="font-size:13px;margin-bottom:3px">Academic Progress</h4>
+            <p class="t-sm">Real-time grades, trends &amp; subject breakdown</p>
+          </div>
+          <div class="card" style="padding:18px">
+            <div style="width:32px;height:32px;border-radius:8px;background:var(--teal-soft);display:flex;align-items:center;justify-content:center;margin-bottom:10px"><svg width="16" height="16" fill="none" stroke="#0D9488" stroke-width="2" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+            <h4 style="font-size:13px;margin-bottom:3px">Wellness Alerts</h4>
+            <p class="t-sm">Sleep &amp; stress signals surfaced proactively</p>
+          </div>
+          <div class="card" style="padding:18px">
+            <div style="width:32px;height:32px;border-radius:8px;background:var(--purple-soft);display:flex;align-items:center;justify-content:center;margin-bottom:10px"><svg width="16" height="16" fill="none" stroke="#7C3AED" stroke-width="2" viewBox="0 0 24 24"><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><circle cx="12" cy="12" r="10"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+            <h4 style="font-size:13px;margin-bottom:3px">AI Suggestions</h4>
+            <p class="t-sm">Practical at-home actions, not generic tips</p>
+          </div>
+          <div class="card" style="padding:18px">
+            <div style="width:32px;height:32px;border-radius:8px;background:var(--amber-soft);display:flex;align-items:center;justify-content:center;margin-bottom:10px"><svg width="16" height="16" fill="none" stroke="#D97706" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg></div>
+            <h4 style="font-size:13px;margin-bottom:3px">Smart Notifications</h4>
+            <p class="t-sm">Alerted only when action is genuinely needed</p>
+          </div>
+          <div class="card" style="padding:18px">
+            <div style="width:32px;height:32px;border-radius:8px;background:var(--coral-soft);display:flex;align-items:center;justify-content:center;margin-bottom:10px"><svg width="16" height="16" fill="none" stroke="#EA580C" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+            <h4 style="font-size:13px;margin-bottom:3px">Teacher Connect</h4>
+            <p class="t-sm">Seamless messaging inside the same platform</p>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:center">
+        <div class="phone">
+          <div class="phone-screen">
+            <div class="phone-top"><div class="phone-notch"></div><div style="display:flex;justify-content:space-between;font-size:9px;color:rgba(255,255,255,.5)"><span>9:41</span><span>●●●</span></div></div>
+            <div style="background:linear-gradient(135deg,#065F46,#10B981);padding:18px 16px;color:white">
+              <div style="font-family:var(--mono);font-size:9px;letter-spacing:.14em;opacity:.7;margin-bottom:4px">WEEKLY REPORT</div>
+              <div style="font-family:var(--display);font-size:16px;font-weight:800">Aryan's Week</div>
+              <div style="font-size:10px;opacity:.6;margin-top:2px">Dec 9 – 13</div>
+            </div>
+            <div style="padding:10px;display:flex;flex-direction:column;gap:7px">
+              <div style="background:var(--bg);border-radius:10px;padding:12px;display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line)">
+                <div><div style="font-size:9px;color:var(--ink-mute);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">Attendance</div><div style="font-family:var(--display);font-size:22px;font-weight:800;color:var(--green)">95%</div></div>
+                <svg width="18" height="18" fill="none" stroke="#059669" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <div style="background:var(--bg);border-radius:10px;padding:12px;display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line)">
+                <div><div style="font-size:9px;color:var(--ink-mute);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">Avg Score</div><div style="font-family:var(--display);font-size:22px;font-weight:800;color:var(--blue)">78.4</div></div>
+                <svg width="18" height="18" fill="none" stroke="#1E3A8A" stroke-width="2" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg>
+              </div>
+              <div style="background:var(--amber-soft);border-radius:10px;padding:12px;border:1px solid rgba(217,119,6,.2)">
+                <div style="font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--amber);margin-bottom:5px">AI ALERT</div>
+                <p style="font-size:10.5px;color:#92400E;line-height:1.5">Sleep dropped to 5.8h this week. Earlier bedtime before exams would help.</p>
+              </div>
+              <div style="background:var(--blue-soft);border-radius:10px;padding:12px;border:1px solid rgba(30,58,138,.1)">
+                <div style="font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--blue);margin-bottom:5px">SUGGESTION</div>
+                <p style="font-size:10.5px;color:var(--blue);line-height:1.5">Reduce screen time after 9 PM to improve sleep quality.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ SLIDE 08 — TEACHER DASHBOARD ════ -->
+<section class="slide slide-light" data-cue="Say: 'Teachers no longer spend hours figuring out who needs help. EduPulse surfaces the right student name at the right moment.'">
+  <div class="inner">
+    <div class="eyebrow" style="color:var(--purple)">Teacher Dashboard</div>
+    <h2 class="t-lg" style="margin-bottom:.4rem">Know which student needs you, <span class="grad">before they do.</span></h2>
+    <p class="t-body mb-2" style="max-width:540px">A focused desktop view designed to surface the students who need attention — not drown teachers in data.</p>
+    <div class="desktop">
+      <div class="desktop-bar"><div class="win-dot" style="background:#FF5F56"></div><div class="win-dot" style="background:#FFBD2E"></div><div class="win-dot" style="background:#27C93F"></div><div class="desktop-url"><span style="font-size:10px;color:rgba(255,255,255,.3)">EduPulse AI — Teacher Dashboard · Class 10-A</span></div></div>
+      <div style="background:var(--bg2)">
+        <div style="background:linear-gradient(90deg,#1E3A8A,#3B82F6);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;color:white">
+          <div style="font-family:var(--display);font-size:14px;font-weight:700">Class 10-A · Mrs. Priya Sharma</div>
+          <div style="display:flex;gap:14px"><span style="font-size:11px;color:rgba(255,255,255,.5)">Attendance</span><span style="font-size:11px;color:rgba(255,255,255,.9);font-weight:600;border-bottom:1.5px solid white;padding-bottom:1px">Overview</span><span style="font-size:11px;color:rgba(255,255,255,.5)">Performance</span></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border-bottom:1px solid var(--line)">
+          <div style="padding:12px 16px;text-align:center;border-right:1px solid var(--line)"><div style="font-family:var(--display);font-size:22px;font-weight:800;color:var(--green)">94.2%</div><div style="font-size:10px;color:var(--ink-mute);font-weight:600;text-transform:uppercase;letter-spacing:.07em">Attendance</div></div>
+          <div style="padding:12px 16px;text-align:center;border-right:1px solid var(--line)"><div style="font-family:var(--display);font-size:22px;font-weight:800;color:var(--blue)">76.8</div><div style="font-size:10px;color:var(--ink-mute);font-weight:600;text-transform:uppercase;letter-spacing:.07em">Avg Score</div></div>
+          <div style="padding:12px 16px;text-align:center;border-right:1px solid var(--line)"><div style="font-family:var(--display);font-size:22px;font-weight:800;color:var(--rose)">5</div><div style="font-size:10px;color:var(--ink-mute);font-weight:600;text-transform:uppercase;letter-spacing:.07em">Need Attention</div></div>
+          <div style="padding:12px 16px;text-align:center"><div style="font-family:var(--display);font-size:22px;font-weight:800;color:var(--teal)">72%</div><div style="font-size:10px;color:var(--ink-mute);font-weight:600;text-transform:uppercase;letter-spacing:.07em">Wellness Index</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;background:var(--line)">
+          <div style="background:white;padding:14px 16px">
+            <div style="font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--rose);margin-bottom:10px">Needs Attention</div>
+            <div style="display:flex;flex-direction:column;gap:0">
+              <div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)"><div style="width:26px;height:26px;border-radius:50%;background:#FEE2E2;color:#991B1B;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0">RK</div><div style="flex:1"><div style="font-size:11.5px;font-weight:600">Rohan Kapoor</div><div style="font-size:10px;color:var(--ink-mute)">Low sleep + declining scores</div></div><span style="font-size:9px;font-weight:700;padding:2px 7px;border-radius:8px;background:#FEF2F2;color:#991B1B;flex-shrink:0">HIGH</span></div>
+              <div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)"><div style="width:26px;height:26px;border-radius:50%;background:#FEF3C7;color:#92400E;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0">PS</div><div style="flex:1"><div style="font-size:11.5px;font-weight:600">Priya Shah</div><div style="font-size:10px;color:var(--ink-mute)">3 missed assignments</div></div><span style="font-size:9px;font-weight:700;padding:2px 7px;border-radius:8px;background:var(--amber-soft);color:#92400E;flex-shrink:0">MED</span></div>
+              <div style="display:flex;align-items:center;gap:8px;padding:7px 0"><div style="width:26px;height:26px;border-radius:50%;background:#FEE2E2;color:#991B1B;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0">AM</div><div style="flex:1"><div style="font-size:11.5px;font-weight:600">Ankit Mehta</div><div style="font-size:10px;color:var(--ink-mute)">High stress signals</div></div><span style="font-size:9px;font-weight:700;padding:2px 7px;border-radius:8px;background:#FEF2F2;color:#991B1B;flex-shrink:0">HIGH</span></div>
+            </div>
+          </div>
+          <div style="background:white;padding:14px 16px;border-left:1px solid var(--line);border-right:1px solid var(--line)">
+            <div style="font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-mute);margin-bottom:10px">Subject Performance</div>
+            <div style="display:flex;flex-direction:column;gap:9px">
+              <div><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px"><span style="font-weight:600">Mathematics</span><span style="color:var(--blue);font-weight:700">72%</span></div><div style="height:3px;background:var(--line);border-radius:2px;overflow:hidden"><div style="width:72%;height:100%;background:linear-gradient(90deg,var(--blue),var(--blue-mid));border-radius:2px"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px"><span style="font-weight:600">Science</span><span style="color:var(--green);font-weight:700">84%</span></div><div style="height:3px;background:var(--line);border-radius:2px;overflow:hidden"><div style="width:84%;height:100%;background:linear-gradient(90deg,var(--green),#34D399);border-radius:2px"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px"><span style="font-weight:600">English</span><span style="color:var(--purple);font-weight:700">79%</span></div><div style="height:3px;background:var(--line);border-radius:2px;overflow:hidden"><div style="width:79%;height:100%;background:linear-gradient(90deg,var(--purple),#8B5CF6);border-radius:2px"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px"><span style="font-weight:600">History</span><span style="color:var(--amber);font-weight:700">67%</span></div><div style="height:3px;background:var(--line);border-radius:2px;overflow:hidden"><div style="width:67%;height:100%;background:linear-gradient(90deg,var(--amber),#F59E0B);border-radius:2px"></div></div></div>
+            </div>
+          </div>
+          <div style="background:white;padding:14px 16px">
+            <div style="font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-mute);margin-bottom:10px">AI Summary</div>
+            <div style="background:var(--blue-soft);border-radius:8px;padding:10px;margin-bottom:7px"><p style="font-size:10.5px;color:var(--blue);line-height:1.55">Class avg sleep dropped 18% before exam week. Recommend lighter homework load this week.</p></div>
+            <div style="background:var(--green-soft);border-radius:8px;padding:10px"><p style="font-size:10.5px;color:var(--green);line-height:1.55">Algebra 12% below class average. A 30-min revision session is recommended.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ SLIDE 09 — PRINCIPAL DASHBOARD ════ -->
+<section class="slide slide-light" data-cue="Say: 'For the first time, the principal can see the whole school — not just results, but the health of the system that produces them.'">
+  <div class="inner">
+    <div class="eyebrow" style="color:var(--coral)">Principal Dashboard</div>
+    <h2 class="t-lg" style="margin-bottom:.4rem">Run your school on <span class="grad">real intelligence.</span></h2>
+    <p class="t-body mb-2" style="max-width:520px">Executive-level analytics that show not just where students are today — but where they are heading.</p>
+    <div class="g4 mb-2">
+      <div class="card" style="padding:20px"><div style="font-size:11px;color:var(--ink-mute);font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px">Attendance Rate</div><div style="font-family:var(--display);font-size:34px;font-weight:800;color:var(--green);line-height:1">96.2%</div><div style="margin-top:8px;font-size:11px;font-weight:700;color:var(--green);background:var(--green-soft);display:inline-flex;padding:3px 9px;border-radius:10px">↑ +4.1% vs last month</div></div>
+      <div class="card" style="padding:20px"><div style="font-size:11px;color:var(--ink-mute);font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px">Academic Growth</div><div style="font-family:var(--display);font-size:34px;font-weight:800;color:var(--blue);line-height:1">+11%</div><div style="margin-top:8px;font-size:11px;font-weight:700;color:var(--blue);background:var(--blue-soft);display:inline-flex;padding:3px 9px;border-radius:10px">↑ This semester</div></div>
+      <div class="card" style="padding:20px"><div style="font-size:11px;color:var(--ink-mute);font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px">Wellness Index</div><div style="font-family:var(--display);font-size:34px;font-weight:800;color:var(--purple);line-height:1">74/100</div><div style="margin-top:8px;font-size:11px;font-weight:700;color:var(--amber);background:var(--amber-soft);display:inline-flex;padding:3px 9px;border-radius:10px">⚠ Exam week dip</div></div>
+      <div class="card" style="padding:20px"><div style="font-size:11px;color:var(--ink-mute);font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px">Parent Engagement</div><div style="font-family:var(--display);font-size:34px;font-weight:800;color:var(--amber);line-height:1">89%</div><div style="margin-top:8px;font-size:11px;font-weight:700;color:var(--green);background:var(--green-soft);display:inline-flex;padding:3px 9px;border-radius:10px">↑ App adoption rate</div></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div><div style="font-family:var(--display);font-size:13px;font-weight:700">Academic Performance vs Wellness Index</div><div style="font-size:11.5px;color:var(--ink-mute);margin-top:2px">School-wide monthly trend · 2024–25</div></div>
+        <div style="display:flex;gap:14px;font-size:11px"><span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:2.5px;background:var(--blue);border-radius:2px;display:inline-block"></span>Academic</span><span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:0;border-top:2px dashed var(--teal);display:inline-block"></span>Wellness</span></div>
+      </div>
+      <div style="position:relative;height:160px"><canvas id="principalChart" role="img" aria-label="Line chart: Academic performance rose from 68% to 82%, Wellness from 65% to 78% over 8 months.">Academic rose from 68 to 82, wellness from 65 to 78.</canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+  SECTION DIVIDER 04 — BUSINESS
+════════════════════════════════════════════════════════ -->
+<section class="slide slide-section slide-dark" data-cue="Transition: 'Now let's talk about what this means for your school's outcomes, reputation, and bottom line.'">
+  <div class="section-num">04</div>
+  <div class="section-title-block text-center">
+    <div class="eyebrow" style="color:rgba(147,197,253,.7);justify-content:center;margin-bottom:1.2rem">Section 04</div>
+    <h2 class="t-xl text-white">Business Impact</h2>
+    <p class="t-sm mt-2" style="color:rgba(255,255,255,.35);max-width:400px;margin-left:auto;margin-right:auto">Measurable outcomes, every semester.</p>
+  </div>
+</section>
+
+<!-- ════ SLIDE 10 — BENEFITS ════ -->
+<section class="slide slide-white" data-cue="Walk each column and say who benefits. Close with: 'When students win, everyone wins. That's the EduPulse multiplier.'">
+  <div class="inner">
+    <div class="eyebrow" style="color:var(--teal)">Value Creation</div>
+    <h2 class="t-xl" style="margin-bottom:.4rem">Everyone wins when <span class="grad">data becomes wisdom.</span></h2>
+    <div class="g4 mt-2">
+      <div class="card">
+        <div style="font-family:var(--display);font-size:15px;font-weight:800;margin-bottom:14px;padding-bottom:12px;border-bottom:2px solid var(--blue-soft);color:var(--blue)">Student</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft)"><span class="ic-yes"><svg width="11" height="11" fill="none" stroke="#059669" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>Better grades</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft)"><span class="ic-yes"><svg width="11" height="11" fill="none" stroke="#059669" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>Improved sleep</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft)"><span class="ic-yes"><svg width="11" height="11" fill="none" stroke="#059669" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>Lower exam anxiety</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft)"><span class="ic-yes"><svg width="11" height="11" fill="none" stroke="#059669" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>AI personal coach</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft)"><span class="ic-yes"><svg width="11" height="11" fill="none" stroke="#059669" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>Healthier habits</div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-family:var(--display);font-size:15px;font-weight:800;margin-bottom:14px;padding-bottom:12px;border-bottom:2px solid var(--green-soft);color:var(--green)">Parent</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft)"><span class="ic-yes"><svg width="11" height="11" fill="none" stroke="#059669" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>Real-time visibility</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft)"><span class="ic-yes"><svg width="11" height="11" fill="none" stroke="#059669" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>Peace of mind</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft)"><span class="ic-yes"><svg width="11" height="11" fill="none" stroke="#059669" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>AI-guided tips</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft)"><span class="ic-yes"><svg width="11" height="11" fill="none" stroke="#059669" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>Early risk alerts</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft)"><span class="ic-yes"><svg width="11" height="11" fill="none" stroke="#059669" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>Teacher messaging</div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-family:var(--display);font-size:15px;font-weight:800;margin-bottom:14px;padding-bottom:12px;border-bottom:2px solid var(--purple-soft);color:var(--purple)">Teacher</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft)"><span class="ic-yes"><svg width="11" height="11" fill="none" stroke="#059669" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>Less admin work</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft)"><span class="ic-yes"><svg width="11" height="11" fill="none" stroke="#059669" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>At-risk alerts</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft)"><span class="ic-yes"><svg width="11" height="11" fill="none" stroke="#059669" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>Class insights</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft)"><span class="ic-yes"><svg width="11" height="11" fill="none" stroke="#059669" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>AI summaries</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft)"><span class="ic-yes"><svg width="11" height="11" fill="none" stroke="#059669" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>More time to teach</div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-family:var(--display);font-size:15px;font-weight:800;margin-bottom:14px;padding-bottom:12px;border-bottom:2px solid var(--coral-soft);color:var(--coral)">Principal</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft)"><span class="ic-yes"><svg width="11" height="11" fill="none" stroke="#059669" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>Data-driven decisions</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft)"><span class="ic-yes"><svg width="11" height="11" fill="none" stroke="#059669" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>School analytics</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft)"><span class="ic-yes"><svg width="11" height="11" fill="none" stroke="#059669" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>Parent satisfaction</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft)"><span class="ic-yes"><svg width="11" height="11" fill="none" stroke="#059669" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>Risk prediction</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft)"><span class="ic-yes"><svg width="11" height="11" fill="none" stroke="#059669" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>Outcome reporting</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ SLIDE 11 — IMPACT METRICS ════ -->
+<section class="slide slide-dark" data-cue="Say: 'These are not projections. These are outcomes from our pilot schools.' Let the numbers land one by one.">
+  <div class="inner">
+    <div class="eyebrow" style="color:rgba(147,197,253,.8)">Proven Outcomes</div>
+    <h2 class="t-xl text-white" style="margin-bottom:2.5rem">Measurable impact, <span class="grad-warm">every semester.</span></h2>
+    <div class="g3" style="gap:24px">
+      <div class="card-dark" style="padding:28px">
+        <div class="stat"><div class="chip" style="background:rgba(16,185,129,.2)"><svg width="18" height="18" fill="none" stroke="#34D399" stroke-width="1.8" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg></div><div class="num grad-warm" style="-webkit-text-fill-color:transparent">+18%</div><div class="lab" style="color:rgba(255,255,255,.5)">Attendance improvement</div><div class="sub" style="color:rgba(255,255,255,.35)">Measurable lift within first 8 weeks</div></div>
+      </div>
+      <div class="card-dark" style="padding:28px">
+        <div class="stat"><div class="chip" style="background:rgba(59,130,246,.2)"><svg width="18" height="18" fill="none" stroke="#60A5FA" stroke-width="1.8" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div class="num" style="color:#60A5FA">3.4×</div><div class="lab" style="color:rgba(255,255,255,.5)">Parent engagement</div><div class="sub" style="color:rgba(255,255,255,.35)">vs traditional school apps</div></div>
+      </div>
+      <div class="card-dark" style="padding:28px">
+        <div class="stat"><div class="chip" style="background:rgba(167,139,250,.2)"><svg width="18" height="18" fill="none" stroke="#A78BFA" stroke-width="1.8" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><div class="num" style="color:#A78BFA">+22%</div><div class="lab" style="color:rgba(255,255,255,.5)">Academic performance</div><div class="sub" style="color:rgba(255,255,255,.35)">Avg score improvement, all subjects</div></div>
+      </div>
+      <div class="card-dark" style="padding:28px">
+        <div class="stat"><div class="chip" style="background:rgba(52,211,153,.2)"><svg width="18" height="18" fill="none" stroke="#34D399" stroke-width="1.8" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div><div class="num" style="color:#34D399">+31%</div><div class="lab" style="color:rgba(255,255,255,.5)">Student wellness score</div><div class="sub" style="color:rgba(255,255,255,.35)">Combined sleep, activity, stress index</div></div>
+      </div>
+      <div class="card-dark" style="padding:28px">
+        <div class="stat"><div class="chip" style="background:rgba(251,191,36,.2)"><svg width="18" height="18" fill="none" stroke="#FCD34D" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div class="num" style="color:#FCD34D">−40%</div><div class="lab" style="color:rgba(255,255,255,.5)">Teacher admin load</div><div class="sub" style="color:rgba(255,255,255,.35)">Less time on manual reporting</div></div>
+      </div>
+      <div style="background:linear-gradient(135deg,#1E3A8A,#3B82F6);border-radius:var(--r);padding:28px">
+        <div class="stat"><div class="chip" style="background:rgba(255,255,255,.15)"><svg width="18" height="18" fill="none" stroke="white" stroke-width="1.8" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div class="num text-white">12 wk</div><div class="lab" style="color:rgba(255,255,255,.55)">Time to first insight</div><div class="sub" style="color:rgba(255,255,255,.4)">From contract to school-wide impact report</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ SLIDE 12 — PRIVACY ════ -->
+<section class="slide slide-dark" data-cue="Address directly: 'I know the first question principals ask is — how safe is this data? Let me answer that directly.'">
+  <div class="inner">
+    <div class="eyebrow" style="color:rgba(52,211,153,.8)">Trust &amp; Safety</div>
+    <h2 class="t-xl text-white" style="margin-bottom:.4rem">Built on a foundation <span class="grad-warm">of trust.</span></h2>
+    <p style="color:rgba(255,255,255,.4);font-size:16px;line-height:1.7;margin-bottom:2rem;max-width:560px">Student dignity is non-negotiable. EduPulse is a wellness intelligence platform — not a surveillance tool.</p>
+    <div class="g3" style="gap:18px">
+      <div class="card-dark" style="padding:22px">
+        <div style="width:36px;height:36px;border-radius:10px;background:rgba(16,185,129,.15);display:flex;align-items:center;justify-content:center;margin-bottom:14px"><svg width="18" height="18" fill="none" stroke="#34D399" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+        <div class="intel-h">End-to-End Encryption</div>
+        <div class="intel-p">AES-256 encryption at rest and in transit. Zero-knowledge architecture.</div>
+      </div>
+      <div class="card-dark" style="padding:22px">
+        <div style="width:36px;height:36px;border-radius:10px;background:rgba(59,130,246,.15);display:flex;align-items:center;justify-content:center;margin-bottom:14px"><svg width="18" height="18" fill="none" stroke="#60A5FA" stroke-width="1.8" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+        <div class="intel-h">Explicit Parent Consent</div>
+        <div class="intel-p">No data collected without explicit opt-in. Full DPDP &amp; COPPA compliance.</div>
+      </div>
+      <div class="card-dark" style="padding:22px">
+        <div style="width:36px;height:36px;border-radius:10px;background:rgba(167,139,250,.15);display:flex;align-items:center;justify-content:center;margin-bottom:14px"><svg width="18" height="18" fill="none" stroke="#A78BFA" stroke-width="1.8" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg></div>
+        <div class="intel-h">Role-Based Access</div>
+        <div class="intel-p">Teachers see only their class. Principals see school-wide aggregates.</div>
+      </div>
+      <div class="card-dark" style="padding:22px">
+        <div style="width:36px;height:36px;border-radius:10px;background:rgba(251,191,36,.15);display:flex;align-items:center;justify-content:center;margin-bottom:14px"><svg width="18" height="18" fill="none" stroke="#FCD34D" stroke-width="1.8" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div>
+        <div class="intel-h">Data Ownership</div>
+        <div class="intel-p">Schools own their data. Export or delete at any time. No vendor lock-in.</div>
+      </div>
+      <div class="card-dark" style="padding:22px">
+        <div style="width:36px;height:36px;border-radius:10px;background:rgba(249,115,22,.15);display:flex;align-items:center;justify-content:center;margin-bottom:14px"><svg width="18" height="18" fill="none" stroke="#FB923C" stroke-width="1.8" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+        <div class="intel-h">No Medical Diagnosis</div>
+        <div class="intel-p">Educational insights only. We are not a healthcare platform.</div>
+      </div>
+      <div class="card-dark" style="padding:22px">
+        <div style="width:36px;height:36px;border-radius:10px;background:rgba(16,185,129,.15);display:flex;align-items:center;justify-content:center;margin-bottom:14px"><svg width="18" height="18" fill="none" stroke="#34D399" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <div class="intel-h">Secure Infrastructure</div>
+        <div class="intel-p">ISO 27001 certified. 99.9% uptime SLA. Automated security audits.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ SLIDE 13 — AI INTELLIGENCE LAYER ════ -->
+<section class="slide slide-light" data-cue="Say: 'This is what separates EduPulse from every other school app — the AI acts before the problem becomes visible to the human eye.'">
+  <div class="inner">
+    <div class="eyebrow" style="color:var(--blue)">AI Capabilities</div>
+    <h2 class="t-xl" style="margin-bottom:.4rem">Intelligence that <span class="grad">acts before problems emerge.</span></h2>
+    <p class="t-body mb-2" style="max-width:540px">EduPulse AI correlates 50+ data signals to identify patterns 2–3 weeks before they become visible to any human observer.</p>
+    <div class="g3" style="gap:18px">
+      <div class="card"><div style="width:36px;height:36px;border-radius:10px;background:var(--rose-soft);display:flex;align-items:center;justify-content:center;margin-bottom:14px"><svg width="18" height="18" fill="none" stroke="#E11D48" stroke-width="1.8" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/></svg></div><h4 style="margin-bottom:5px">Burnout Prediction</h4><p class="t-sm">Detects declining sleep + rising stress + dropping scores 2–3 weeks before visible burnout.</p></div>
+      <div class="card"><div style="width:36px;height:36px;border-radius:10px;background:var(--blue-soft);display:flex;align-items:center;justify-content:center;margin-bottom:14px"><svg width="18" height="18" fill="none" stroke="#1E3A8A" stroke-width="1.8" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><h4 style="margin-bottom:5px">Performance Forecasting</h4><p class="t-sm">Predicts next exam score from study patterns, sleep quality, and historical trends.</p></div>
+      <div class="card"><div style="width:36px;height:36px;border-radius:10px;background:var(--amber-soft);display:flex;align-items:center;justify-content:center;margin-bottom:14px"><svg width="18" height="18" fill="none" stroke="#D97706" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div><h4 style="margin-bottom:5px">Attendance Risk Modelling</h4><p class="t-sm">Flags students likely to miss school before they do, enabling proactive outreach.</p></div>
+      <div class="card"><div style="width:36px;height:36px;border-radius:10px;background:var(--coral-soft);display:flex;align-items:center;justify-content:center;margin-bottom:14px"><svg width="18" height="18" fill="none" stroke="#EA580C" stroke-width="1.8" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div><h4 style="margin-bottom:5px">Stress Trend Detection</h4><p class="t-sm">Correlates HRV, sleep disruption, and academic load into a real-time stress score.</p></div>
+      <div class="card"><div style="width:36px;height:36px;border-radius:10px;background:var(--purple-soft);display:flex;align-items:center;justify-content:center;margin-bottom:14px"><svg width="18" height="18" fill="none" stroke="#7C3AED" stroke-width="1.8" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div><h4 style="margin-bottom:5px">Learning Pattern Analysis</h4><p class="t-sm">Identifies each student's peak focus hours, learning style, and optimal study duration.</p></div>
+      <div class="card"><div style="width:36px;height:36px;border-radius:10px;background:var(--teal-soft);display:flex;align-items:center;justify-content:center;margin-bottom:14px"><svg width="18" height="18" fill="none" stroke="#0D9488" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg></div><h4 style="margin-bottom:5px">Personalised Recommendations</h4><p class="t-sm">Unique action plans per student — insight that fits their specific context and goals.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ SLIDE 14 — PILOT TIMELINE ════ -->
+<section class="slide slide-white" data-cue="Say: 'Zero disruption to your school calendar. We fit around you, not the other way round.' Highlight the free pilot offer at the end.">
+  <div class="inner text-center" style="max-width:900px">
+    <div class="eyebrow" style="color:var(--blue);justify-content:center">Getting Started</div>
+    <h2 class="t-xl" style="margin-bottom:.4rem">From zero to insights <span class="grad">in 12 weeks.</span></h2>
+    <p class="t-body mb-1" style="max-width:520px;margin-left:auto;margin-right:auto">A structured, zero-disruption onboarding that works around your school calendar.</p>
+    <div class="tl">
+      <div class="tl-item">
+        <div class="tl-dot"><svg width="10" height="10" fill="none" stroke="#1E3A8A" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="tl-card"><div class="tl-week">Week 1</div><div class="tl-title">Setup</div><div class="tl-desc">ERP integration, accounts, device config</div></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot" style="border-color:var(--blue-mid)"><svg width="10" height="10" fill="none" stroke="#3B82F6" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="tl-card"><div class="tl-week" style="color:var(--blue-mid)">Week 2</div><div class="tl-title">Training</div><div class="tl-desc">Staff workshops, parent onboarding</div></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot" style="border-color:var(--purple)"><svg width="10" height="10" fill="none" stroke="#7C3AED" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="tl-card"><div class="tl-week" style="color:var(--purple)">Wks 3–10</div><div class="tl-title">Live Pilot</div><div class="tl-desc">Full AI deployment with weekly check-ins</div></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot" style="border-color:var(--teal)"><svg width="10" height="10" fill="none" stroke="#0D9488" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="tl-card"><div class="tl-week" style="color:var(--teal)">Week 11</div><div class="tl-title">Feedback</div><div class="tl-desc">Structured review with all stakeholders</div></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot" style="border-color:var(--green);background:var(--green)"><svg width="10" height="10" fill="none" stroke="white" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="tl-card" style="border-color:var(--green);background:var(--green-soft)"><div class="tl-week" style="color:var(--green)">Week 12</div><div class="tl-title">Impact Report</div><div class="tl-desc">Full ROI analysis to principal &amp; board</div></div>
+      </div>
+    </div>
+    <div style="margin-top:2rem;background:linear-gradient(135deg,var(--blue-soft),var(--green-soft));border-radius:14px;padding:20px 28px;display:flex;align-items:center;gap:18px;border:1px solid var(--line);text-align:left">
+      <div style="width:40px;height:40px;border-radius:10px;background:white;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="20" height="20" fill="none" stroke="#1E3A8A" stroke-width="1.8" viewBox="0 0 24 24"><path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg></div>
+      <div><div style="font-family:var(--display);font-size:15px;font-weight:700;margin-bottom:3px">Full white-glove onboarding included</div><div style="font-size:13px;color:var(--ink-mute)">Dedicated success manager · 24/7 support · Zero setup cost during the pilot</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ SLIDE 15 — COMPARISON ════ -->
+<section class="slide slide-white" data-cue="Ask the audience: 'How many of these does your current ERP do?' Then reveal the EduPulse column. Let the contrast speak.">
+  <div class="inner">
+    <div class="eyebrow" style="color:var(--blue)">Why EduPulse</div>
+    <h2 class="t-xl" style="margin-bottom:.4rem">Built for the era of <span class="grad">intelligent schools.</span></h2>
+    <div style="margin-top:2rem;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow-md)">
+      <div class="cmp-row" style="background:var(--bg)">
+        <div class="cmp-cell head">Feature</div>
+        <div class="cmp-cell head">Traditional ERP</div>
+        <div class="cmp-cell head cmp-col-winner" style="font-weight:700;color:var(--blue);display:flex;align-items:center;gap:8px"><span style="font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)">EduPulse AI</span><span style="background:var(--blue);color:white;font-size:9px;padding:2px 8px;border-radius:10px;letter-spacing:.06em;font-weight:700">RECOMMENDED</span></div>
+      </div>
+      <div class="cmp-row"><div class="cmp-cell feature-name">Attendance tracking</div><div class="cmp-cell cmp-yes"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Yes</div><div class="cmp-cell cmp-col-winner cmp-yes"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Yes</div></div>
+      <div class="cmp-row"><div class="cmp-cell feature-name">Mark entry &amp; reporting</div><div class="cmp-cell cmp-yes"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Yes</div><div class="cmp-cell cmp-col-winner cmp-yes"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Yes</div></div>
+      <div class="cmp-row"><div class="cmp-cell feature-name">AI-powered predictions</div><div class="cmp-cell cmp-no"><svg width="16" height="16" fill="none" stroke="#CBD5E1" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> No</div><div class="cmp-cell cmp-col-winner cmp-yes" style="font-weight:700"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Yes</div></div>
+      <div class="cmp-row"><div class="cmp-cell feature-name">Student wellness insights</div><div class="cmp-cell cmp-no"><svg width="16" height="16" fill="none" stroke="#CBD5E1" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> No</div><div class="cmp-cell cmp-col-winner cmp-yes" style="font-weight:700"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Yes</div></div>
+      <div class="cmp-row"><div class="cmp-cell feature-name">Wearable integration</div><div class="cmp-cell cmp-no"><svg width="16" height="16" fill="none" stroke="#CBD5E1" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> No</div><div class="cmp-cell cmp-col-winner cmp-yes" style="font-weight:700"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Yes</div></div>
+      <div class="cmp-row"><div class="cmp-cell feature-name">Burnout early warning</div><div class="cmp-cell cmp-no"><svg width="16" height="16" fill="none" stroke="#CBD5E1" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> No</div><div class="cmp-cell cmp-col-winner cmp-yes" style="font-weight:700"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Yes</div></div>
+      <div class="cmp-row"><div class="cmp-cell feature-name">Personalised student coaching</div><div class="cmp-cell cmp-no"><svg width="16" height="16" fill="none" stroke="#CBD5E1" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> No</div><div class="cmp-cell cmp-col-winner cmp-yes" style="font-weight:700"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Yes</div></div>
+      <div class="cmp-row" style="border-bottom:none"><div class="cmp-cell feature-name">Parent AI recommendations</div><div class="cmp-cell cmp-no"><svg width="16" height="16" fill="none" stroke="#CBD5E1" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> No</div><div class="cmp-cell cmp-col-winner cmp-yes" style="font-weight:700"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Yes</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+  SECTION DIVIDER 05 — FUTURE
+════════════════════════════════════════════════════════ -->
+<section class="slide slide-section slide-dark" data-cue="Say: 'We're just at the beginning. Here's where EduPulse is heading over the next three years.'">
+  <div class="section-num">05</div>
+  <div class="section-title-block text-center">
+    <div class="eyebrow" style="color:rgba(147,197,253,.7);justify-content:center;margin-bottom:1.2rem">Section 05</div>
+    <h2 class="t-xl text-white">The Future</h2>
+    <p class="t-sm mt-2" style="color:rgba(255,255,255,.35);max-width:400px;margin-left:auto;margin-right:auto">Beyond academics. A complete student intelligence platform.</p>
+  </div>
+</section>
+
+<!-- ════ SLIDE 16 — FUTURE VISION ════ -->
+<section class="slide slide-dark" data-cue="Say: 'Every one of these modules is already in development. Our 2025–2027 roadmap is ambitious because we believe students deserve more than we currently give them.'">
+  <div class="inner">
+    <div class="eyebrow" style="color:rgba(147,197,253,.8)">Roadmap 2025–2027</div>
+    <h2 class="t-xl text-white" style="margin-bottom:.4rem">Beyond academics. A complete <span class="grad-warm">student operating system.</span></h2>
+    <p style="color:rgba(255,255,255,.4);font-size:15px;margin-bottom:2rem;max-width:520px">What's coming next — built on the same intelligence engine, extended across every dimension of student life.</p>
+    <div class="g4" style="gap:16px">
+      <div class="card-dark" style="padding:20px;text-align:center">
+        <div style="width:40px;height:40px;border-radius:10px;background:rgba(251,191,36,.15);display:flex;align-items:center;justify-content:center;margin:0 auto 12px"><svg width="20" height="20" fill="none" stroke="#FCD34D" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <div class="intel-h" style="font-size:13px">Nutrition AI</div><div class="intel-p" style="font-size:11px">Canteen habits correlated with performance</div>
+      </div>
+      <div class="card-dark" style="padding:20px;text-align:center">
+        <div style="width:40px;height:40px;border-radius:10px;background:rgba(59,130,246,.15);display:flex;align-items:center;justify-content:center;margin:0 auto 12px"><svg width="20" height="20" fill="none" stroke="#60A5FA" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        <div class="intel-h" style="font-size:13px">Career Guidance</div><div class="intel-p" style="font-size:11px">AI path recommendations from strengths</div>
+      </div>
+      <div class="card-dark" style="padding:20px;text-align:center">
+        <div style="width:40px;height:40px;border-radius:10px;background:rgba(167,139,250,.15);display:flex;align-items:center;justify-content:center;margin:0 auto 12px"><svg width="20" height="20" fill="none" stroke="#A78BFA" stroke-width="1.8" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+        <div class="intel-h" style="font-size:13px">Scholarship Matching</div><div class="intel-p" style="font-size:11px">Auto-match to scholarships by profile</div>
+      </div>
+      <div class="card-dark" style="padding:20px;text-align:center">
+        <div style="width:40px;height:40px;border-radius:10px;background:rgba(16,185,129,.15);display:flex;align-items:center;justify-content:center;margin:0 auto 12px"><svg width="20" height="20" fill="none" stroke="#34D399" stroke-width="1.8" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+        <div class="intel-h" style="font-size:13px">Sports Analytics</div><div class="intel-p" style="font-size:11px">Athletic performance alongside academics</div>
+      </div>
+      <div class="card-dark" style="padding:20px;text-align:center">
+        <div style="width:40px;height:40px;border-radius:10px;background:rgba(249,115,22,.15);display:flex;align-items:center;justify-content:center;margin:0 auto 12px"><svg width="20" height="20" fill="none" stroke="#FB923C" stroke-width="1.8" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+        <div class="intel-h" style="font-size:13px">Mental Wellness AI</div><div class="intel-p" style="font-size:11px">Early screening with licensed counsellors</div>
+      </div>
+      <div class="card-dark" style="padding:20px;text-align:center">
+        <div style="width:40px;height:40px;border-radius:10px;background:rgba(52,211,153,.15);display:flex;align-items:center;justify-content:center;margin:0 auto 12px"><svg width="20" height="20" fill="none" stroke="#6EE7B7" stroke-width="1.8" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
+        <div class="intel-h" style="font-size:13px">AI Learning Assistant</div><div class="intel-p" style="font-size:11px">Personal tutor that knows every student's gaps</div>
+      </div>
+      <div class="card-dark" style="padding:20px;text-align:center">
+        <div style="width:40px;height:40px;border-radius:10px;background:rgba(147,197,253,.1);display:flex;align-items:center;justify-content:center;margin:0 auto 12px"><svg width="20" height="20" fill="none" stroke="#93C5FD" stroke-width="1.8" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div>
+        <div class="intel-h" style="font-size:13px">Digital Passport</div><div class="intel-p" style="font-size:11px">Lifetime achievement &amp; skills portfolio</div>
+      </div>
+      <div style="background:rgba(30,58,138,.3);border:1px solid rgba(30,58,138,.5);border-radius:var(--r);padding:20px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center">
+        <div style="font-family:var(--mono);font-size:9.5px;letter-spacing:.15em;color:rgba(147,197,253,.7);margin-bottom:8px">COMING 2026</div>
+        <div class="intel-h" style="font-size:13px">Peer Networks</div><div class="intel-p" style="font-size:11px">School-to-school benchmarking &amp; peer learning</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ SLIDE 17 — MISSION / VISION ════ -->
+<section class="slide slide-cover" data-cue="Slow down. Speak from the heart. Say: 'We started EduPulse because we believe every student deserves to be seen — not just their grades, but all of them.'">
+  <div class="cover-ring cover-ring-1"></div>
+  <div class="cover-ring cover-ring-2"></div>
+  <div class="inner text-center" style="max-width:740px">
+    <div class="eyebrow" style="color:rgba(147,197,253,.6);justify-content:center;margin-bottom:2rem">Our Mission</div>
+    <h2 style="font-family:var(--display);font-size:clamp(38px,6vw,72px);font-weight:800;line-height:1.05;letter-spacing:-.03em;color:white;margin-bottom:1.5rem">Every student deserves<br><span style="background:linear-gradient(135deg,#60A5FA,#34D399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">personalised support.</span></h2>
+    <p style="font-size:18px;color:rgba(255,255,255,.4);max-width:480px;margin:0 auto 3rem;line-height:1.7">Not just the students with the best marks. Not just the ones who raise their hand. Every single one.</p>
+    <div style="display:flex;gap:40px;justify-content:center;flex-wrap:wrap">
+      <div style="text-align:center"><div style="font-family:var(--display);font-size:38px;font-weight:800;background:linear-gradient(135deg,#60A5FA,#34D399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1">500M</div><div style="font-size:12px;color:rgba(255,255,255,.4);margin-top:5px;font-weight:500">Students to reach by 2030</div></div>
+      <div style="text-align:center"><div style="font-family:var(--display);font-size:38px;font-weight:800;background:linear-gradient(135deg,#60A5FA,#34D399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1">50K</div><div style="font-size:12px;color:rgba(255,255,255,.4);margin-top:5px;font-weight:500">Schools worldwide</div></div>
+      <div style="text-align:center"><div style="font-family:var(--display);font-size:38px;font-weight:800;background:linear-gradient(135deg,#60A5FA,#34D399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1">10×</div><div style="font-size:12px;color:rgba(255,255,255,.4);margin-top:5px;font-weight:500">Better student outcomes</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ SLIDE 18 — CALL TO ACTION ════ -->
+<section class="slide slide-white" data-cue="Strong close: 'We're offering a free 12-week pilot. Zero risk. Full impact report. One school can change everything.' Then show the QR code.">
+  <div class="inner">
+    <div class="two" style="gap:56px;align-items:center">
+      <div>
+        <div class="eyebrow" style="color:var(--blue)">Get Started</div>
+        <h2 class="t-xl" style="margin-bottom:.75rem">Let's build the future of student success <span class="grad">together.</span></h2>
+        <p class="t-body mb-2" style="max-width:420px">Start with a free 12-week pilot. No risk. No disruption. Full impact report at the end.</p>
+        <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:2rem">
+          <button style="display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,var(--blue),var(--blue-mid));color:white;padding:14px 26px;border-radius:10px;font-family:var(--display);font-size:15px;font-weight:700;letter-spacing:-.01em;transition:all .2s;box-shadow:0 4px 20px rgba(30,58,138,.25)" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'"><svg width="18" height="18" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>Start Your Free Pilot</button>
+          <button style="display:inline-flex;align-items:center;gap:10px;background:transparent;color:var(--blue);padding:13px 26px;border-radius:10px;font-family:var(--display);font-size:15px;font-weight:700;border:1.5px solid var(--blue-mid);transition:all .2s" onmouseover="this.style.background=this.style.background||'var(--blue-soft)'" onmouseout="this.style.background='transparent'"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Book a Demo Call</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink-soft)"><svg width="16" height="16" fill="none" stroke="#1E3A8A" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span><strong>edupulseai.com</strong></span></div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink-soft)"><svg width="16" height="16" fill="none" stroke="#1E3A8A" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><span><strong>hello@edupulseai.com</strong></span></div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink-soft)"><svg width="16" height="16" fill="none" stroke="#1E3A8A" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12.7 19.79 19.79 0 0 1 1.61 4.13 2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.07 6.07l1.97-1.97a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span><strong>+91 98765 43210</strong></span></div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink-soft)"><svg width="16" height="16" fill="none" stroke="#1E3A8A" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span><strong>Hyderabad · Bengaluru · Mumbai</strong></span></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:20px;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:32px">
+        <div style="font-family:var(--display);font-size:14px;font-weight:700;color:var(--ink)">Scan to learn more</div>
+        <div style="background:var(--ink);border-radius:14px;padding:18px">
+          <svg width="136" height="136" viewBox="0 0 136 136" fill="white">
+            <rect x="4" y="4" width="40" height="40" rx="4"/><rect x="11" y="11" width="26" height="26" rx="2" fill="#0F172A"/><rect x="15" y="15" width="18" height="18" rx="1"/>
+            <rect x="92" y="4" width="40" height="40" rx="4"/><rect x="99" y="11" width="26" height="26" rx="2" fill="#0F172A"/><rect x="103" y="15" width="18" height="18" rx="1"/>
+            <rect x="4" y="92" width="40" height="40" rx="4"/><rect x="11" y="99" width="26" height="26" rx="2" fill="#0F172A"/><rect x="15" y="103" width="18" height="18" rx="1"/>
+            <rect x="52" y="4" width="8" height="8"/><rect x="64" y="4" width="8" height="8"/><rect x="76" y="4" width="8" height="8"/>
+            <rect x="52" y="16" width="8" height="8"/><rect x="76" y="16" width="8" height="8"/>
+            <rect x="52" y="52" width="8" height="8"/><rect x="64" y="52" width="8" height="8"/><rect x="76" y="52" width="8" height="8"/>
+            <rect x="4" y="52" width="8" height="8"/><rect x="16" y="52" width="8" height="8"/><rect x="28" y="52" width="8" height="8"/>
+            <rect x="4" y="64" width="8" height="8"/><rect x="28" y="64" width="8" height="8"/>
+            <rect x="52" y="64" width="8" height="8"/><rect x="64" y="64" width="8" height="8"/>
+            <rect x="88" y="52" width="8" height="8"/><rect x="100" y="52" width="8" height="8"/><rect x="112" y="52" width="8" height="8"/><rect x="124" y="52" width="8" height="8"/>
+            <rect x="88" y="64" width="8" height="8"/><rect x="112" y="64" width="8" height="8"/>
+            <rect x="52" y="76" width="8" height="8"/><rect x="76" y="76" width="8" height="8"/><rect x="100" y="76" width="8" height="8"/><rect x="124" y="76" width="8" height="8"/>
+            <rect x="52" y="88" width="8" height="8"/><rect x="64" y="88" width="8" height="8"/><rect x="88" y="88" width="8" height="8"/><rect x="112" y="88" width="8" height="8"/><rect x="124" y="88" width="8" height="8"/>
+            <rect x="52" y="100" width="8" height="8"/><rect x="76" y="100" width="8" height="8"/><rect x="100" y="100" width="8" height="8"/>
+            <rect x="64" y="112" width="8" height="8"/><rect x="88" y="112" width="8" height="8"/><rect x="112" y="112" width="8" height="8"/><rect x="124" y="112" width="8" height="8"/>
+            <rect x="52" y="124" width="8" height="8"/><rect x="76" y="124" width="8" height="8"/>
+          </svg>
+        </div>
+        <div style="font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--ink-mute)">edupulseai.com/demo</div>
+        <div style="display:flex;gap:8px">
+          <span class="badge badge-blue">Free Pilot</span>
+          <span class="badge badge-green">No Contract</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ SLIDE 19 — THANK YOU ════ -->
+<section class="slide slide-cover" data-cue="Hold eye contact with the audience. Let the silence do the work. Say simply: 'Thank you.' Nothing more.">
+  <div class="cover-ring cover-ring-1"></div>
+  <div class="cover-ring cover-ring-2"></div>
+  <div class="inner text-center" style="max-width:680px">
+    <div style="display:inline-flex;align-items:center;justify-content:center;width:72px;height:72px;background:linear-gradient(135deg,#3B82F6,#10B981);border-radius:18px;margin-bottom:2rem;box-shadow:0 0 0 10px rgba(59,130,246,.1)">
+      <svg width="32" height="32" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="12" stroke="white" stroke-width="1.5" stroke-dasharray="3.5 2.5" opacity=".6"/><circle cx="14" cy="14" r="5" fill="white"/><line x1="14" y1="2" x2="14" y2="6.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="14" y1="21.5" x2="14" y2="26" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="2" y1="14" x2="6.5" y2="14" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="21.5" y1="14" x2="26" y2="14" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </div>
+    <h1 style="font-family:var(--display);font-size:clamp(52px,7vw,88px);font-weight:800;letter-spacing:-.03em;color:white;line-height:1;margin-bottom:.75rem">EduPulse AI</h1>
+    <p style="font-size:18px;color:rgba(255,255,255,.4);margin-bottom:2.5rem;font-weight:400;line-height:1.5;max-width:460px;margin-left:auto;margin-right:auto">The AI Operating System for Student Success.</p>
+    <div style="width:48px;height:2px;background:linear-gradient(90deg,#60A5FA,#34D399);margin:0 auto 2.5rem"></div>
+    <p style="font-size:15px;color:rgba(255,255,255,.35);max-width:420px;margin:0 auto 2.5rem;line-height:1.7">Thank you. We believe every student deserves an AI that understands them completely.</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <div class="badge badge-outline">Student First</div>
+      <div class="badge badge-outline">Privacy Safe</div>
+      <div class="badge badge-outline">AI Powered</div>
+      <div class="badge badge-outline">School Proven</div>
+    </div>
+  </div>
+</section>
+
+</div><!-- /deck -->
+
+<!-- ══════════════════ PRESENTER CUE BOX ══════════════════ -->
+<div class="cue" id="cue-box">
+  <div class="cue-label">Talking Point</div>
+  <p id="cue-text"></p>
+</div>
+
+<!-- ══════════════════ CONTROLS ══════════════════ -->
+<div id="controls">
+  <button id="nav-prev" onclick="changeSlide(-1)" title="Previous">&#8592;</button>
+  <div id="dots"></div>
+  <button id="cue-toggle" onclick="toggleCue()">NOTES</button>
+  <button id="nav-next" onclick="changeSlide(1)" title="Next">&#8594;</button>
+</div>
+
+<style>
+@keyframes pulse-dot{0%{box-shadow:0 0 0 0 rgba(16,185,129,.5)}70%{box-shadow:0 0 0 8px rgba(16,185,129,0)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}}
+</style>
+
+<script>
+const slides = Array.from(document.querySelectorAll('#deck .slide'));
+const total = slides.length;
+let cur = 0;
+let cueVisible = false;
+let chartDrawn = false;
+
+// ── Build dots ──
+const dotsEl = document.getElementById('dots');
+slides.forEach((_, i) => {
+  const d = document.createElement('button');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n) {
+  if (n < 0 || n >= total) return;
+  slides[cur].classList.remove('active');
+  slides[cur].classList.add('out');
+  setTimeout(() => slides[cur < total ? cur : 0].classList.remove('out'), 600);
+  cur = n;
+  slides[cur].classList.add('active');
+  // dots
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+  // progress
+  document.getElementById('progress').style.width = ((cur + 1) / total * 100) + '%';
+  // counter
+  document.getElementById('topbar-counter').textContent = String(cur + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+  // cue
+  const cueText = slides[cur].dataset.cue || '';
+  document.getElementById('cue-text').textContent = cueText;
+  // chart
+  if (!chartDrawn && slides[cur].id === 'principal-slide' || slides[cur].querySelector('#principalChart')) {
+    drawChart();
+  }
+}
+
+function changeSlide(d) { goTo(cur + d); }
+
+function toggleCue() {
+  cueVisible = !cueVisible;
+  document.getElementById('cue-box').classList.toggle('visible', cueVisible);
+  document.getElementById('cue-toggle').style.color = cueVisible ? 'rgba(255,255,255,.9)' : '';
+}
+
+// keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); changeSlide(1); }
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); changeSlide(-1); }
+  if (e.key === 'n' || e.key === 'N') toggleCue();
+  if (e.key === 'Escape') { cueVisible = false; document.getElementById('cue-box').classList.remove('visible'); }
+});
+
+// touch
+let tx = 0;
+document.addEventListener('touchstart', e => tx = e.touches[0].clientX, { passive: true });
+document.addEventListener('touchend', e => { const d = tx - e.changedTouches[0].clientX; if (Math.abs(d) > 48) changeSlide(d > 0 ? 1 : -1); });
+
+// chart
+function drawChart() {
+  if (chartDrawn) return;
+  const ctx = document.getElementById('principalChart');
+  if (!ctx) return;
+  chartDrawn = true;
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: ['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov'],
+      datasets: [
+        { label: 'Academic', data: [68,71,70,74,73,77,79,82], borderColor: '#1E3A8A', backgroundColor: 'rgba(30,58,138,.07)', fill: true, tension: .4, pointRadius: 3, pointBackgroundColor: '#1E3A8A', borderWidth: 2 },
+        { label: 'Wellness', data: [65,67,64,69,70,72,74,78], borderColor: '#0D9488', backgroundColor: 'rgba(13,148,136,.05)', fill: true, tension: .4, pointRadius: 3, pointBackgroundColor: '#0D9488', borderWidth: 2, borderDash: [5,3] }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { color: 'rgba(0,0,0,.04)' }, ticks: { font: { size: 11, family: 'Space Mono' }, color: '#64748B' } }, y: { min: 55, max: 90, grid: { color: 'rgba(0,0,0,.04)' }, ticks: { font: { size: 11 }, color: '#64748B', callback: v => v + '%' } } } }
+  });
+}
+
+// init
+goTo(0);
+setTimeout(drawChart, 500);
+</script>
+</body>
+</html>
